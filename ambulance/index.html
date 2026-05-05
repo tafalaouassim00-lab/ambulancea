@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achifae Ambulance</title>
+    <link rel="icon" type="image/svg+xml" href="https://upload.wikimedia.org/wikipedia/commons/4/4f/Star_of_life.svg">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Plus+Jakarta+Sans:wght@500;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --emergency-red: #D0021B;
+            --white: #FFFFFF;
+            --paper-bg: #F9F7F2; 
+            --navy-deep: #0a192f;
+            --star-purple: #4a1d4a; 
+            --card-text: #1a1a1a;
+            --lime-accent: #C5FF72; 
+            --soft-beige: #F8F3E9; 
+            --sage-accent: #8fb3a8; 
+        }
+
+        /* --- SPLASH SCREEN STYLES --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .splash-logo {
+            width: 300px;
+            max-width: 80%;
+            height: auto;
+            animation: pulse-logo 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-logo {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        .fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { background-color: var(--paper-bg); color: white; overflow-x: hidden; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* --- NAVIGATION TRANSFORMATION --- */
+        .main-nav {
+            position: fixed;
+            top: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 90%; max-width: 1200px;
+            padding: 12px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: white;
+            border-radius: 100px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: 
+                width 0.6s cubic-bezier(0.85, 0, 0.15, 1),
+                background-color 0.4s ease,
+                padding 0.6s cubic-bezier(0.85, 0, 0.15, 1),
+                box-shadow 0.4s ease;
+            overflow: hidden;
+        }
+
+        .main-nav.scrolled {
+            width: 220px;
+            padding: 12px 0;
+            background: var(--emergency-red);
+            box-shadow: 0 15px 35px rgba(208, 2, 27, 0.4);
+            justify-content: center;
+            animation: pulse-red 2s infinite;
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(208, 2, 27, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(208, 2, 27, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(208, 2, 27, 0); }
+        }
+
+        .nav-logo, .nav-links { 
+            transition: opacity 0.3s ease, transform 0.4s ease;
+            white-space: nowrap;
+        }
+
+        .nav-logo { font-weight: 900; font-size: 1.2rem; color: #000; text-decoration: none; letter-spacing: 1px; }
+        .nav-logo span { color: var(--emergency-red); }
+
+        .main-nav.scrolled .nav-logo,
+        .main-nav.scrolled .nav-links { 
+            opacity: 0; 
+            transform: translateY(10px);
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .nav-links { display: flex; gap: 25px; }
+        .nav-links a { color: #555; text-decoration: none; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; transition: 0.3s; }
+        .nav-links a:hover { color: var(--emergency-red); }
+
+        .nav-phone-btn {
+            background: var(--lime-accent);
+            color: #000;
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            transition: all 0.5s cubic-bezier(0.85, 0, 0.15, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .main-nav.scrolled .nav-phone-btn {
+            background: transparent;
+            color: white;
+            font-size: 1.1rem;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- FLOATING PHONE BUTTON --- */
+        .floating-call {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 65px;
+            height: 65px;
+            background: var(--emergency-red);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            box-shadow: 0 10px 25px rgba(208, 2, 27, 0.3);
+            z-index: 2000;
+            transition: transform 0.3s ease;
+        }
+        .floating-call:hover { transform: scale(1.1); }
+        .floating-call svg { width: 30px; height: 30px; fill: white; }
+
+        /* --- HERO STYLES --- */
+        .hero-wrapper {
+            background-color: var(--paper-bg); 
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            padding: 100px 5% 50px 5%;
+        }
+
+        .ecg-container {
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            width: 100vw;
+            height: 200px;
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .ecg-path {
+            fill: none;
+            stroke: var(--emergency-red);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 3000;
+            stroke-dashoffset: 3000;
+            animation: run-ecg 5s linear infinite;
+        }
+
+        @keyframes run-ecg { to { stroke-dashoffset: 0; } }
+
+        .hero-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            text-align: left;
+            width: 100%;
+            max-width: 1300px;
+            position: relative;
+            z-index: 2;
+            gap: 40px;
+        }
+
+        .hero-image-box {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hero-image-box img {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            -webkit-mask-image: radial-gradient(circle, black 50%, transparent 95%);
+            mask-image: radial-gradient(circle, black 50%, transparent 95%);
+        }
+
+        .status-badge {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid rgba(0,0,0,0.03);
+            width: fit-content;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            position: relative;
+        }
+        .pulse-dot::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        .hero-container h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 6rem);
+            color: var(--navy-deep);
+            line-height: 0.85;
+            font-weight: 900;
+            letter-spacing: -3px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        .heart-o {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 0.8em;
+            height: 0.8em;
+            background: var(--emergency-red);
+            border-radius: 100%;
+            vertical-align: middle;
+            margin: 0 0.05em;
+            transform: translateY(-5px);
+        }
+        .heart-o svg {
+            width: 55%;
+            height: 55%;
+            fill: white;
+            animation: heart-pulse 1s ease infinite;
+        }
+
+        @keyframes heart-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+
+        .hero-description {
+            font-size: clamp(1rem, 1.5vw, 1.3rem);
+            color: #444;
+            max-width: 600px;
+            margin-bottom: 50px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+
+        .btn-primary { background: var(--lime-accent); color: #000; padding: 22px 40px; border-radius: 100px; text-decoration: none; font-weight: 800; transition: 0.4s; font-size: 1rem; }
+        .btn-secondary { background: white; color: #000; padding: 22px 40px; border-radius: 100px; text-decoration: none; font-weight: 800; border: 1px solid #ddd; transition: 0.4s; font-size: 1rem; }
+
+        /* --- MAIN SCROLL CONTENT --- */
+        .main-content { position: relative; z-index: 10; }
+        
+        .reveal-container { position: relative; height: 280vh; } 
+        
+        .sticky-box {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            background: var(--paper-bg);
+        }
+
+        .video-behind {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+        .video-behind video { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.3); }
+
+        .paper-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--paper-bg);
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 2500px; 
+        }
+
+        .paper-content { position: absolute; text-align: center; z-index: 11; color: #1a1a1a; width: 80%; }
+        .paper-content h2 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; margin: 15px 0; }
+
+        .reveal-text {
+            color: rgba(26, 26, 26, 0.15); 
+            background-clip: text;
+            -webkit-background-clip: text;
+            background-repeat: no-repeat;
+            background-size: 0% 100%;
+            background-image: linear-gradient(90deg, #1a1a1a, #1a1a1a); 
+            display: inline;
+        }
+
+        /* --- THE TRAIN EFFECT STYLES --- */
+        .cards-container {
+            background-color: var(--paper-bg);
+            padding: 100px 0;
+            position: relative;
+            z-index: 20;
+            overflow: hidden; 
+            cursor: grab;
+            user-select: none;
+        }
+
+        .cards-container:active {
+            cursor: grabbing;
+        }
+
+        .cards-track {
+            display: flex;
+            width: max-content;
+            gap: 60px;
+            padding: 0 50px;
+            animation: moveTrain 40s linear infinite; 
+            will-change: transform;
+        }
+
+        .cards-container:hover .cards-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes moveTrain {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); } 
+        }
+
+        .service-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 60px;
+            color: #1a1a1a;
+            width: 80vw;
+            max-width: 1000px;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.3);
+            padding: 40px;
+            border-radius: 24px;
+        }
+
+        .card-text-side { text-align: left; }
+        .card-text-side h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(2.5rem, 4vw, 3.5rem); margin-bottom: 20px; color: #222; font-weight: 800; }
+        .card-description { font-size: 1.1rem; color: #555; line-height: 1.6; margin-bottom: 30px; }
+        .card-btn { display: inline-block; background: var(--sage-accent); color: white; padding: 14px 35px; border-radius: 100px; text-decoration: none; font-weight: 600; }
+
+        .card-images-side { position: relative; height: 500px; }
+        .img-main { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+        .img-overlay { width: 50%; height: 60%; object-fit: cover; border-radius: 8px; position: absolute; left: -20px; bottom: -20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+
+        /* --- TECH SECTION --- */
+        .rainbow-section {
+            background-color: var(--paper-bg);
+            position: relative;
+            z-index: 20;
+            height: 250vh; 
+        }
+
+        .scanner-sticky-wrapper {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanner-container {
+            width: 100%; 
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            clip-path: ellipse(80% 60% at 50% 100%);
+            will-change: clip-path;
+        }
+
+        .scanner-image { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            filter: brightness(0.6);
+        }
+        
+        .scanner-content { 
+            position: absolute; 
+            top: 50%; 
+            left: 10%; 
+            transform: translateY(-50%); 
+            text-align: left; 
+            width: auto; 
+            z-index: 5;
+            overflow: hidden; 
+        }
+        
+        .scanner-badge { 
+            display: inline-block; 
+            background: var(--emergency-red); 
+            padding: 8px 20px; 
+            border-radius: 100px; 
+            color: white; 
+            font-weight: 800; 
+            margin-bottom: 20px;
+            transform: translateX(-150%); 
+            opacity: 0;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
+        }
+
+        .scanner-title { 
+            font-size: clamp(3rem, 10vw, 8.5rem); 
+            font-weight: 900; 
+            color: white; 
+            text-transform: uppercase;
+            line-height: 1;
+            transform: translateX(-50px);
+            opacity: 0;
+            transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1s ease;
+        }
+
+        .scanner-title span { color: var(--emergency-red); }
+
+        .scanner-content.active .scanner-badge { 
+            transform: translateX(0); 
+            opacity: 1;
+        }
+        .scanner-content.active .scanner-title { 
+            transform: translateX(0); 
+            opacity: 1;
+        }
+
+        /* --- WHEEL DESIGN --- */
+        .wheel-outer-container {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 11;
+            opacity: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(208, 2, 27, 0.05) 0%, transparent 70%);
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .wheel-viewport {
+            position: relative;
+            height: 500px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+        }
+        .wheel-item {
+            position: absolute;
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(2rem, 6vw, 5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: var(--navy-deep);
+            backface-visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            letter-spacing: -2px;
+            filter: blur(10px);
+            opacity: 0;
+        }
+        .wheel-item.active-focus {
+            filter: blur(0px);
+            opacity: 1;
+            color: var(--emergency-red);
+            transform: translateZ(100px) scale(1.1);
+            text-shadow: 0 10px 30px rgba(208, 2, 27, 0.2);
+        }
+        .wheel-viewport::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border: 1px solid rgba(208, 2, 27, 0.1);
+            border-radius: 50%;
+            animation: rotate-slow 10s linear infinite;
+        }
+        @keyframes rotate-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        #servicesFixedHeader {
+            position: absolute;
+            top: 130px;
+            width: 100%;
+            text-align: center;
+            z-index: 11;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        #servicesFixedHeader h4 {
+            color: var(--emergency-red);
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 4px;
+            font-size: 1rem;
+        }
+
+        /* --- NEW ESSENTIA-STYLE ZONES --- */
+        .zones-section-new {
+            background-color: var(--paper-bg);
+            padding: 160px 0;
+            position: relative;
+            z-index: 20;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bg-title-wrapper {
+            position: relative;
+            width: 100%;
+            text-align: center;
+        }
+
+        .massive-bg-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(5rem, 15vw, 12rem);
+            font-weight: 900;
+            line-height: 0.8;
+            color: rgba(0, 0, 0, 0.03); 
+            text-transform: uppercase;
+            letter-spacing: -5px;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .floating-zones-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            margin-top: -100px; 
+            padding: 0 5%;
+        }
+
+        .essentia-zone-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            width: 320px;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .essentia-zone-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        .zone-icon-circle {
+            width: 45px;
+            height: 45px;
+            background: var(--paper-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--emergency-red);
+        }
+
+        .zone-info h4 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--navy-deep);
+            margin-bottom: 4px;
+        }
+
+        .zone-info p {
+            font-size: 0.85rem;
+            color: #888;
+            line-height: 1.4;
+        }
+
+        .zone-tag {
+            font-size: 0.65rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--emergency-red);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* --- SPLIT REVEAL DOORS --- */
+        .split-reveal-section { 
+            position: relative; 
+            width: 100%; 
+            height: 150vh; 
+            z-index: 30; 
+            overflow: visible;
+            background-color: var(--paper-bg); 
+        }
+
+        .split-sticky-wrapper {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .word-door { 
+            position: absolute; 
+            top: 0; 
+            width: 50.5%; 
+            height: 100%; 
+            background: var(--navy-deep); 
+            z-index: 45; 
+            display: flex; 
+            align-items: center; 
+            transition: transform 0.1s linear;
+        }
+        .door-l { left: 0; justify-content: flex-end; transform: translateX(-100%); }
+        .door-r { right: 0; justify-content: flex-start; transform: translateX(100%); }
+        .half-word { font-family: 'Montserrat', sans-serif; font-size: clamp(3rem, 12vw, 8.5rem); font-weight: 900; color: white; letter-spacing: -4px; }
+
+        /* --- TESTIMONIALS --- */
+        .testimonials-section { background-color: var(--paper-bg); padding: 120px 0; color: #1a1a1a; position: relative; z-index: 20; }
+        .testimonials-header { text-align: center; margin-bottom: 80px; padding: 0 8%; }
+        .testimonials-header h2 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; }
+        
+        .marquee-wrapper { display: flex; flex-direction: column; gap: 30px; overflow: hidden; }
+        .marquee-container { display: flex; width: fit-content; }
+        .marquee-container.forward { animation: scroll-left 50s linear infinite; }
+        .marquee-container.reverse { animation: scroll-right 50s linear infinite; }
+        .testimonial-card { flex: 0 0 550px; margin: 0 20px; background: #fff; padding: 60px; border-radius: 32px; box-shadow: 0 15px 50px rgba(0,0,0,0.05); }
+        .stars { color: var(--star-purple); font-size: 1.4rem; margin-bottom: 25px; }
+        .testimonial-text { font-size: 1.3rem; line-height: 1.5; color: #333; margin-bottom: 30px; }
+        .testimonial-author { font-weight: 800; font-size: 1.1rem; }
+        
+        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes scroll-right { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+        
+        /* --- STATS --- */
+        .stats-section { background-color: var(--paper-bg); padding: 100px 8%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 50px; text-align: center; position: relative; z-index: 20; }
+        .stat-number { font-family: 'Inter', sans-serif; font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 900; color: var(--navy-deep); }
+        .stat-label { font-weight: 800; text-transform: uppercase; font-size: 0.9rem; color: var(--navy-deep);}
+        
+        /* --- CONTACT --- */
+        .contact-section { background-color: var(--paper-bg); padding: 140px 8%; position: relative; z-index: 20; }
+        .contact-container { display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; align-items: start; }
+        .contact-info h2 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 900; line-height: 1.1; margin-bottom: 50px; color: rgba(26, 26, 26, 0.15); background-clip: text; -webkit-background-clip: text; background-repeat: no-repeat; background-size: 0% 100%; background-image: linear-gradient(90deg, #1a1a1a, #1a1a1a); }
+        .contact-details { display: flex; flex-direction: column; gap: 30px; }
+        .label { display: block; text-transform: uppercase; font-size: 0.8rem; font-weight: 800; color: var(--emergency-red); margin-bottom: 10px;}
+        .contact-link { font-size: 1.8rem; font-weight: 800; color: var(--navy-deep); text-decoration: none; transition: 0.3s; }
+        .contact-form { display: flex; flex-direction: column; gap: 20px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 20px 0; border: none; border-bottom: 2px solid #eee; font-family: inherit; font-size: 1rem; outline: none; transition: 0.3s; background: transparent; }
+        .submit-btn { margin-top: 20px; background: var(--navy-deep); color: white; border: none; padding: 20px 40px; border-radius: 100px; font-weight: 800; cursor: pointer; transition: 0.3s; }
+        
+        footer { padding: 60px 8%; background: var(--paper-bg); text-align: center; border-top: 1px solid #eee; position: relative; z-index: 20; }
+
+        @media (max-width: 992px) {
+            .hero-container { grid-template-columns: 1fr; text-align: center; }
+            .hero-btns { justify-content: center; }
+            .status-badge { margin: 0 auto 30px; }
+            .hero-image-box { order: -1; }
+            .service-card { grid-template-columns: 1fr; text-align: center; width: 90vw; }
+            .card-images-side { height: 350px; }
+            .img-overlay { left: 0; }
+            .scanner-content { left: 5%; }
+            .essentia-zone-card { width: 100%; margin-top: 0 !important; }
+        }
+
+        /* --- MOBILE SWIPE & RESPONSIVE REVIEWS --- */
+        @media (max-width: 768px) {
+            .main-nav { width: 95%; padding: 10px 20px; }
+            .main-nav.scrolled { width: 180px; }
+            .nav-links { display: none; } 
+            
+            .hero-wrapper { padding-top: 120px; }
+            .hero-container h1 { font-size: 3.5rem; line-height: 1; letter-spacing: -1px; }
+            .hero-btns { flex-direction: column; align-items: stretch; }
+            .btn-primary, .btn-secondary { text-align: center; width: 100%; }
+
+            .reveal-text { font-size: 2.8rem !important; }
+            .wheel-item { font-size: 2.5rem !important; }
+
+            /* Mobile Service Cards Swipe */
+            .cards-container { 
+                overflow-x: auto; 
+                -webkit-overflow-scrolling: touch; 
+                padding: 50px 0;
+            }
+            .cards-track { 
+                animation: none !important; 
+                padding: 0 20px; 
+                gap: 20px; 
+            }
+            .service-card { 
+                width: 85vw; 
+                flex-shrink: 0; 
+                padding: 25px; 
+                grid-template-columns: 1fr;
+            }
+            .card-images-side { height: 280px; order: -1; }
+            
+            .scanner-title { font-size: 3.5rem !important; }
+            .scanner-content { left: 50% !important; transform: translate(-50%, -50%) !important; text-align: center; width: 90%; }
+            
+            .massive-bg-text { font-size: 5rem; }
+            .floating-zones-container { margin-top: -40px; }
+            .essentia-zone-card { width: 90vw; }
+            
+            .half-word { font-size: 3.5rem; }
+            .contact-container { grid-template-columns: 1fr; gap: 40px; }
+            .contact-link { font-size: 1.4rem; }
+
+            /* Mobile Responsive Reviews */
+            .marquee-wrapper { gap: 15px; }
+            .marquee-container.forward, .marquee-container.reverse { animation-duration: 30s; }
+            .testimonial-card { flex: 0 0 300px; padding: 30px; margin: 0 10px; }
+            .testimonial-text { font-size: 1.1rem; }
+            .stats-section { grid-template-columns: 1fr 1fr; gap: 20px; }
+        }
+    </style>
+</head>
+<body id="accueil">
+
+    <div id="splash-screen">
+        <img src="img/logo.png" alt="Achifae Logo" class="splash-logo">
+    </div>
+
+    <!-- Floating Phone Button -->
+    <a href="tel:0661782415" class="floating-call">
+        <svg viewBox="0 0 24 24"><path d="M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"/></svg>
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+        <a href="#accueil" class="nav-logo">ACHIFAE<span>.</span></a>
+        <div class="nav-links">
+            <a href="#accueil">Accueil</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <a href="tel:0661782415" class="nav-phone-btn">06 61 78 24 15</a>
+    </nav>
+
+    <div class="hero-wrapper">
+        <div class="ecg-container">
+            <svg width="100%" height="100%" viewBox="0 0 1600 200" preserveAspectRatio="none">
+                <path class="ecg-path" d="M-10,100 L400,100 L415,70 L430,130 L445,30 L465,170 L485,100 L900,100 L915,70 L930,130 L945,30 L965,170 L985,100 L1400,100 L1415,70 L1430,130 L1445,30 L1465,170 L1485,100 L1610,100" />
+            </svg>
+        </div>
+
+        <div class="hero-container">
+            <div class="hero-text-side">
+                <div class="status-badge">
+                    <div class="pulse-dot"></div>
+                    <span style="font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; color: #555; text-transform: uppercase;">Unité Mobile Active - Intervention < 15min</span>
+                </div>
+                <h1>CHAQUE<br>SECONDE<br>C<span class="heart-o"><svg viewBox="0 0 32 32"><path d="M16 28.5L14.1 26.7C7.3 20.6 2.8 16.5 2.8 11.5 2.8 7.4 6 4.2 10.1 4.2c2.3 0 4.5 1.1 5.9 2.8 1.4-1.7 3.6-2.8 5.9-2.8 4.1 0 7.3 3.2 7.3 7.3 0 5-4.5 9.1-11.3 15.2L16 28.5z"/></svg></span>MPTE</h1>
+                <p class="hero-description">L'excellence du secours médicalisé à votre porte. <strong>Achifae</strong> mobilise ses experts et ses technologies de pointe pour protéger ce que vous avez de plus précieux.</p>
+                <div class="hero-btns">
+                    <a href="tel:0661782415" class="btn-primary" style="padding: 24px 50px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;"><span>SOS URGENCE 24/7</span></a>
+                    <a href="#services" class="btn-secondary" style="padding: 24px 50px; font-size: 1.1rem;">Nos Services</a>
+                </div>
+            </div>
+            <div class="hero-image-box"><img src="img/hero.png" alt="Ambulance Achifae"></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="reveal-container" id="services">
+            <div class="sticky-box">
+                <div class="video-behind"><video autoplay muted loop playsinline><source src="https://assets.mixkit.co/videos/preview/mixkit-emergency-light-of-a-police-car-flashing-in-the-dark-34415-large.mp4" type="video/mp4"></video></div>
+                <div class="paper-layer" id="paperLayer">
+                    <div class="paper-content" id="paperText">
+                        <h2 style="line-height: 0.9;"><span class="reveal-text" style="font-size: clamp(3rem, 10vw, 7.5rem); display: block; font-weight: 900;">L'URGENCE,</span><span class="reveal-text" style="font-size: clamp(3rem, 10vw, 7.5rem); display: block; font-weight: 900; color: var(--emergency-red);">NOTRE MÉTIER.</span></h2>
+                    </div>
+                    <div id="servicesFixedHeader"><h4>Nos Services</h4></div>
+                    <div class="wheel-outer-container" id="rollingWheel">
+                        <div class="wheel-viewport" id="wheelViewport">
+                            <div class="wheel-item">Réanimation</div>
+                            <div class="wheel-item">Urgence 24/7</div>
+                            <div class="wheel-item">Logistique</div>
+                            <div class="wheel-item">Événementiel</div>
+                            <div class="wheel-item">Pédiatrie</div>
+                            <div class="wheel-item">Cardiologie</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cards-container" id="draggableContainer">
+            <div class="cards-track" id="cardsTrack">
+                <div class="service-card">
+                    <div class="card-text-side">
+                        <h3>Le transport,<br>réinventé pour vous.</h3>
+                        <p class="card-description">Chaque trajet est une mission de haute précision. Nos unités mobiles sont de véritables hôpitaux roulants conçus pour la sérénité absolue.</p>
+                        <a href="tel:0661782415" class="card-btn">Appeler maintenant</a>
+                    </div>
+                    <div class="card-images-side">
+                        <img src="img/serv.png" class="img-main">
+                        <img src="img/servi.jpg" class="img-overlay">
+                    </div>
+                </div>
+                <div class="service-card">
+                    <div class="card-text-side">
+                        <h3>Une présence médicale<br>à chaque instant.</h3>
+                        <p class="card-description">L'excellence médicale là où vous en avez besoin. Nos médecins interviennent avec des protocoloues rigoureux pour transformer votre espace en lieu de soin.</p>
+                        <a href="tel:0661782415" class="card-btn">Voir les détails</a>
+                    </div>
+                    <div class="card-images-side">
+                        <img src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?q=80&w=800" class="img-main">
+                        <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=800" class="img-overlay">
+                    </div>
+                </div>
+                <div class="service-card">
+                    <div class="card-text-side">
+                        <h3>Événementiel<br>haute sécurité.</h3>
+                        <p class="card-description">Nous protégeons vos moments forts. Déploiement d'unités mobiles avancées pour vos événements sportifs ou culturels avec une discrétion totale.</p>
+                        <a href="#contact" class="card-btn">Demander un devis</a>
+                    </div>
+                    <div class="card-images-side">
+                        <img src="img/eve.jpg" class="img-main">
+                        <img src="img/event.jpg" class="img-overlay">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="rainbow-section" id="techTrigger">
+            <div class="scanner-sticky-wrapper">
+                <div class="scanner-container" id="scannerContainer">
+                    <img src="https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=2000" class="scanner-image">
+                    <div class="scanner-content" id="scannerText">
+                        <div class="scanner-badge">Precision Monitoring</div>
+                        <h2 class="scanner-title">TECH<span>AVANCÉE.</span></h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="zones-section-new">
+            <div class="bg-title-wrapper">
+                <h2 class="massive-bg-text">NOS<br>ZONES</h2>
+            </div>
+        
+            <div class="floating-zones-container">
+                <div class="essentia-zone-card">
+                    <div class="zone-icon-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </div>
+                    <div class="zone-info">
+                        <span class="zone-tag">Intervention < 15min</span>
+                        <h4>Tanger & Nord</h4>
+                        <p>Centre Ville, TFZ, Gzenaya et zones industrielles.</p>
+                    </div>
+                </div>
+        
+                <div class="essentia-zone-card">
+                    <div class="zone-icon-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </div>
+                    <div class="zone-info">
+                        <span class="zone-tag">Zone Côtière</span>
+                        <h4>Asilah & Larache</h4>
+                        <p>Couverture complète des axes autoroutiers et balnéaires.</p>
+                    </div>
+                </div>
+        
+                <div class="essentia-zone-card">
+                    <div class="zone-icon-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </div>
+                    <div class="zone-info">
+                        <span class="zone-tag">Urgence 24/7</span>
+                        <h4>Tétouan & Fnideq</h4>
+                        <p>Unités mobiles stationnées pour une réactivité maximale.</p>
+                    </div>
+                </div>
+        
+                <div class="essentia-zone-card">
+                    <div class="zone-icon-circle" style="background: var(--navy-deep); color: white;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <div class="zone-info">
+                        <span class="zone-tag">Longue Distance</span>
+                        <h4>Transferts Nationaux</h4>
+                        <p>Rabat, Casablanca et rapatriements vers aéroports.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="split-reveal-section" id="splitSection">
+            <div class="split-sticky-wrapper">
+                <div class="word-door door-l" id="doorL"><span class="half-word">ACHI</span></div>
+                <div class="word-door door-r" id="doorR"><span class="half-word">FAE</span></div>
+            </div>
+        </div>
+
+        <section class="testimonials-section">
+            <div class="testimonials-header"><h2>Confiance & Sérénité</h2></div>
+            <div class="marquee-wrapper">
+                <div class="marquee-container forward">
+                    <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"Une intervention rapide et professionnelle, l'équipe était rassurante."</p><p class="testimonial-author">Jean-Pierre M.</p></div>
+                    <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"Médecin à domicile en moins de 30 min. Un service indispensable."</p><p class="testimonial-author">Sarah L.</p></div>
+                    <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"Dispositif de secours sérieux pour notre marathon. Merci."</p><p class="testimonial-author">Club Sportif Casa</p></div>
+                </div>
+                <div class="marquee-container reverse">
+                    <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"Respect et dignité exemplaires lors du rapatriement de mon père."</p><p class="testimonial-author">Karim H.</p></div>
+                    <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"Matériel médical loué en parfait état et livré le jour même."</p><p class="testimonial-author">Mme. Bennani</p></div>
+                    <div class="testimonial-card"><div class="stars">★★★★★</div><p class="testimonial-text">"L'ambulance était perfectly équipée, digne d'un hôpital mobile."</p><p class="testimonial-author">Dr. Alaoui</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-section">
+            <div class="stat-number" data-target="15000">0</div>
+            <div class="stat-number" data-target="98">0</div>
+            <div class="stat-number" data-target="120">0</div>
+            <div class="stat-number" data-target="4.9">0</div>
+        </section>
+
+        <section class="contact-section" id="contact">
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h2><span class="reveal-text">Une urgence ? <br>Nous sommes là.</span></h2>
+                    <div class="contact-details">
+                        <div class="contact-item"><span class="label">Appelez-nous 24/7</span><a href="tel:0661782415" class="contact-link">06 61 78 24 15</a></div>
+                        <div class="contact-item"><span class="label">Email</span><a href="mailto:contact@ambulanceachifae.com" class="contact-link">contact@ambulanceachifae.com</a></div>
+                    </div>
+                </div>
+                <form class="contact-form" onsubmit="event.preventDefault();">
+                    <div class="form-group"><input type="email" placeholder="Votre Email*" required></div>
+                    <div class="form-group"><input type="text" placeholder="Sujet*"></div>
+                    <div class="form-group"><textarea placeholder="Message" rows="4"></textarea></div>
+                    <button type="submit" class="submit-btn">Envoyer la demande</button>
+                </form>
+            </div>
+        </section>
+        <footer><p style="color: #888; font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">&copy; 2026 Achifae Ambulance. Tous droits réservés.</p></footer>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            const splash = document.getElementById('splash-screen');
+            setTimeout(() => splash.classList.add('fade-out'), 1500); 
+        });
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('mainNav');
+            if (nav) {
+                if (window.scrollY > 200) nav.classList.add('scrolled');
+                else nav.classList.remove('scrolled');
+            }
+        });
+
+        const wheelItems = document.querySelectorAll('.wheel-item');
+        const wheelCount = wheelItems.length;
+        const track = document.getElementById('cardsTrack');
+        const cards = Array.from(track.children);
+        cards.forEach(card => {
+            const clone = card.cloneNode(true);
+            track.appendChild(clone);
+        });
+
+        let isTechFlattened = false;
+
+        window.addEventListener('scroll', () => {
+            const container = document.querySelector('.reveal-container');
+            const paperText = document.getElementById('paperText');
+            const wheelWrap = document.getElementById('rollingWheel');
+            const paperRevealTexts = document.querySelectorAll('.paper-content .reveal-text');
+            const servicesFixedHeader = document.getElementById('servicesFixedHeader');
+
+            const rect = container.getBoundingClientRect();
+            const total = container.offsetHeight - window.innerHeight;
+            let progress = Math.min(Math.max(-rect.top / total, 0), 1);
+
+            if (rect.top <= 0) {
+                const textEnd = 0.25;       
+                const textStay = 0.45;      
+                const wheelStart = 0.55;    
+                const wheelEnd = 1.0;       
+
+                const textProg = Math.min(progress / textEnd, 1);
+                paperRevealTexts.forEach(el => { el.style.backgroundSize = `${textProg * 100}% 100%`; });
+                
+                if (progress < textStay) {
+                    paperText.style.opacity = 1;
+                } else if (progress >= textStay && progress < wheelStart) {
+                    const fadeProg = (progress - textStay) / (wheelStart - textStay);
+                    paperText.style.opacity = 1 - fadeProg;
+                } else {
+                    paperText.style.opacity = 0;
+                }
+
+                if (progress >= wheelStart && progress <= wheelEnd) {
+                    wheelWrap.style.opacity = 1;
+                    servicesFixedHeader.style.opacity = 1;
+                    const wheelSubProg = (progress - wheelStart) / (wheelEnd - wheelStart);
+                    const focusIndex = Math.round(wheelSubProg * (wheelCount - 1));
+                    wheelItems.forEach((item, i) => {
+                        const offset = (i - focusIndex) * 120; 
+                        const isFocus = i === focusIndex;
+                        item.style.opacity = isFocus ? 1 : Math.max(0, 0.2 - Math.abs(i - focusIndex) * 0.1);
+                        item.style.transform = `translateY(${offset}px) translateZ(${isFocus ? 50 : 0}px) scale(${isFocus ? 1.2 : 0.8})`;
+                        item.style.filter = isFocus ? 'blur(0px)' : `blur(${Math.abs(i - focusIndex) * 4}px)`;
+                        if(isFocus) item.classList.add('active-focus'); else item.classList.remove('active-focus');
+                    });
+                } else {
+                    wheelWrap.style.opacity = 0;
+                    servicesFixedHeader.style.opacity = 0;
+                }
+            }
+
+            const splitSection = document.getElementById('splitSection');
+            const doorL = document.getElementById('doorL');
+            const doorR = document.getElementById('doorR');
+            const splitRect = splitSection.getBoundingClientRect();
+
+            if (splitRect.top <= window.innerHeight) {
+                const sTotal = splitSection.offsetHeight;
+                let sProg = Math.min(Math.max((window.innerHeight - splitRect.top) / sTotal, 0), 1);
+
+                let doorTravel = 100;
+                if (sProg > 0.1 && sProg <= 0.8) {
+                    doorTravel = (1 - (sProg - 0.1) / 0.7) * 100;
+                } else if (sProg > 0.8) {
+                    doorTravel = 0;
+                }
+
+                doorL.style.transform = `translateX(-${doorTravel}%)`;
+                doorR.style.transform = `translateX(${doorTravel}%)`;
+            }
+
+            const techTrigger = document.getElementById('techTrigger');
+            const scannerContainer = document.getElementById('scannerContainer');
+            const scannerText = document.getElementById('scannerText');
+
+            if (techTrigger) {
+                const tRect = techTrigger.getBoundingClientRect();
+                const tTotal = techTrigger.offsetHeight - window.innerHeight;
+                let tProg = Math.min(Math.max(-tRect.top / tTotal, 0), 1);
+
+                if (isTechFlattened || tProg >= 0.95) {
+                    isTechFlattened = true; 
+                    scannerContainer.style.clipPath = 'none';
+                    scannerText.classList.add('active');
+                } else if (tRect.top <= 0) {
+                    const curveWidth = 80 + (120 * tProg);
+                    const curveHeight = 60 + (60 * tProg);
+                    scannerContainer.style.clipPath = `ellipse(${curveWidth}% ${curveHeight}% at 50% 100%)`;
+                    scannerText.classList.remove('active');
+                }
+            }
+        });
+
+        /* --- DRAGGABLE & MOBILE TOUCH HANDLER --- */
+        const scrollContainer = document.getElementById('draggableContainer');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        // Mobile touch to pause animation
+        scrollContainer.addEventListener('touchstart', () => {
+            if (window.innerWidth <= 768) track.style.animationPlayState = 'paused';
+        }, {passive: true});
+
+        scrollContainer.addEventListener('mousedown', (e) => {
+            isDown = true;
+            scrollContainer.style.cursor = 'grabbing';
+            startX = e.pageX - scrollContainer.offsetLeft;
+            scrollLeft = scrollContainer.scrollLeft;
+            track.style.animationPlayState = 'paused';
+        });
+        scrollContainer.addEventListener('mouseleave', () => {
+            isDown = false;
+            scrollContainer.style.cursor = 'grab';
+            if (window.innerWidth > 768) track.style.animationPlayState = 'running';
+        });
+        scrollContainer.addEventListener('mouseup', () => {
+            isDown = false;
+            scrollContainer.style.cursor = 'grab';
+            if (window.innerWidth > 768) track.style.animationPlayState = 'running';
+        });
+        scrollContainer.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - scrollContainer.offsetLeft;
+            const walk = (x - startX) * 2; 
+            scrollContainer.scrollLeft = scrollLeft - walk;
+        });
+
+        const statsNumbers = document.querySelectorAll('.stat-number');
+        const counterObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = +entry.target.getAttribute('data-target');
+                    const isDecimal = target % 1 !== 0;
+                    let count = 0;
+                    const update = () => {
+                        if (count < target) {
+                            count += isDecimal ? 0.1 : Math.ceil(target / 100);
+                            if (count > target) count = target;
+                            entry.target.innerText = isDecimal ? count.toFixed(1) : Math.floor(count).toLocaleString();
+                            setTimeout(update, 20);
+                        }
+                    };
+                    update();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        statsNumbers.forEach(s => counterObserver.observe(s));
+
+        const contactReveal = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.transition = "background-size 1.5s cubic-bezier(0.77, 0, 0.175, 1)";
+                    entry.target.style.backgroundSize = "100% 100%";
+                }
+            });
+        }, { threshold: 0.6 });
+        document.querySelectorAll('.contact-info .reveal-text').forEach(text => contactReveal.observe(text));
+    </script>
+</body>
+</html>
